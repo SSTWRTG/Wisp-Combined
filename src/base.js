@@ -1,0 +1,12 @@
+const {frame,sector}=globalThis.WispCore;
+const $=s=>document.querySelector(s), C=$('#cat'),out=C.getContext('2d'),badge=$('#badge'),dir=$('#dir');
+const S=document.createElement('canvas');S.width=424;S.height=456;const ctx=S.getContext('2d');
+const idleImage=new Image(), petImage=new Image(), R=D.layout.animationRows, T=9.6,G=4,W=424,H=456;
+const N={idle:'原版待机',movingLeft:'向左踏步',movingRight:'向右踏步',working:'舔右前爪',hop:'灵动小跳',waiting:'好奇歪头',greeting:'爱心喵叫',sad:'伤心眼',review:'闭眼趴睡',gaze:'视线跟随'};
+const A=['上','上偏右','右上','右偏上','右','右偏下','右下','下偏右','下','下偏左','左下','左偏下','左','左偏上','左上','上偏左'];
+const mod=(x,m)=>((x%m)+m)%m,grid=x=>Math.floor(x/4)*4,clamps=x=>Math.max(0,Math.min(1,x));
+const newest=(history,t)=>{for(let i=history.length-1;i>0;i--)if(history[i].t<=t)return history[i];return history[0]};
+let states=[{n:'idle',t:-1e9}],looks=[{n:-1,t:-1e9}],mode='idle',face=-1,clock=0,last=0,point=null,playAt=null,playStep=-1;
+const chain=D.hop;
+const demo=[['idle',0],['movingLeft',950],['movingRight',2240],['greeting',3530],['working',4520],['hop',5680],['waiting',6770],['sad',8000],['review',9480],['gaze',11980],['idle',15720]];
+const sparse=(arr,t)=>{while(arr.length>1&&arr[1].t<t-3800)arr.shift();};
