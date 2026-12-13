@@ -1,0 +1,139 @@
+{
+  "texture": "bridges.png",
+  "frameWidth": 424,
+  "frameHeight": 456,
+  "clips": {
+    "movingLeftIn": {
+      "row": 0,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "movingLeftOut": {
+      "row": 1,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "movingRightIn": {
+      "row": 2,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "movingRightOut": {
+      "row": 3,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "workingIn": {
+      "row": 4,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "workingOut": {
+      "row": 5,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "greetingIn": {
+      "row": 6,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "greetingOut": {
+      "row": 7,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "waitingIn": {
+      "row": 8,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "waitingOut": {
+      "row": 9,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "sadIn": {
+      "row": 10,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "sadOut": {
+      "row": 11,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "hopIn": {
+      "row": 12,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "hopOut": {
+      "row": 13,
+      "durationsMs": [
+        50,
+        60,
+        65
+      ]
+    },
+    "reviewIn": {
+      "row": 14,
+      "durationsMs": [
+        85,
+        95,
+        110,
+        100,
+        90
+      ]
+    },
+    "reviewOut": {
+      "row": 15,
+      "durationsMs": [
+        95,
+        100,
+        110,
+        90,
+        85
+      ]
+    }
+  }
+}
