@@ -1,0 +1,11 @@
+{
+  "greeting3":    [[0,"halfMouth"],[76,"tip"],[144,null]],
+  "working0":     [[68,"unweight"]],
+  "working1":     [[0,"elbow"],[56,null]],
+  "working2":     [[0,"meet"],[52,null]],
+  "working3":     [[120,"nuzzle"],[214,"drawIn"]],
+  "working4":     [[0,"withdraw"],[54,"swing"],[114,null]],
+  "working5":     [[0,"pad"],[64,null]],
+  "movingLeft6":  [[0,"movingLeftLand"],[52,null]],
+  "movingRight6": [[0,"movingRightLand"],[52,null]]
+}

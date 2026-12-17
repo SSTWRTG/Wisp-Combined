@@ -1,0 +1,13 @@
+{
+  "name": "wisp-developer",
+  "version": "0.1.0-rc.6",
+  "private": true,
+  "scripts": {
+    "build": "python3 -B tools/build.py",
+    "test": "node tests/same-clock.cjs && node tests/gestures.cjs && node tests/steps.cjs && node tests/atlas.cjs && node tests/web.cjs && node tests/descent.cjs && node tests/interrupt.cjs && node tests/occlusion.cjs"
+  },
+  "devDependencies": {
+    "pngjs": "7.0.0",
+    "playwright": "1.62.1"
+  }
+}

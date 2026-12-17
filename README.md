@@ -6,6 +6,8 @@
 
 这里是 Wisp 综合版的独立开源仓库。它可以住进网页、桌宠、App 或游戏：会呼吸、舔爪、望向指针，累了就闭眼趴睡。播放器无需联网，PNG 图集和 JSON 也能脱离网页使用。
 
+**[查看 rc.6 预览源码](preview/rc.6/README.md)** · 从可编辑素材重建离线试玩、网页模块和 Godot 示例。喵叫抬尾的下沿衔接仍待完善，不替代下方 RC1 发行版。
+
 **[下载首个候选版 RC1](https://github.com/SSTWRTG/Wisp-Combined/releases/tag/v0.1.0-rc.1)** · 离线试玩、可编辑源码、回放和校验值
 
 更多角色说明请看 [Wisp 的形象与署名](CHARACTER.md)。

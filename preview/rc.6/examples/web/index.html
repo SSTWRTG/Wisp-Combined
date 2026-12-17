@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wisp · 双实例</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:auto;max-width:660px;padding:24px;color:#20372e;background:#f3f3ee}
+h1{font-size:24px;margin:0}p{font-size:14px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+section{padding:12px;background:#dbe7df;border-radius:14px}section+section{background:#33353f;color:#f3eee6}
+h2{font-size:16px;margin:0}.cat{width:min(100%,212px);margin:auto;min-height:114px}
+.controls{display:flex;gap:6px;flex-wrap:wrap}button{padding:8px;border-radius:7px;border:0;background:#fff;color:#20372e;cursor:pointer}
+button:disabled{opacity:.45}output{display:block;min-height:44px;font:13px/1.5 monospace;overflow-wrap:anywhere}
+footer{font-size:12px;margin-top:18px}a{color:inherit}
+</style>
+<h1>Wisp · 两个独立实例</h1>
+<p>在一边播放、暂停或卸载，另一边仍能单独互动。移动鼠标或用手指在猫身边拖动。</p>
+<main></main>
+<footer>Wisp 美术 © SST_WRTG · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 派生动画</footer>
+<script src="./wisp.js"></script>
+<script>
+function example(title,action,label,particles){
+ const box=document.createElement('section');
+ box.innerHTML='<h2></h2><div class="cat"></div><output aria-live="polite"></output><div class="controls"></div>';
+ document.querySelector('main').append(box);
+ box.querySelector('h2').textContent=title;
+ const host=box.querySelector('.cat'),log=box.querySelector('output');
+ function button(text,run){
+  const b=document.createElement('button');b.textContent=text;
+  b.onclick=()=>run(b);box.querySelector('.controls').append(b);return b;
+ }
+ let cat,paused=false;
+ function start(){
+  cat=WispKit.mount(host,{particles,
+   onStateChange:n=>log.textContent='当前 '+n,
+   onComplete:n=>log.textContent='已完成 '+n+' · 待机'
+  });
+ }
+ const play=button(label,()=>cat.play(action));
+ const stop=button('暂停',b=>{cat.pause(paused=!paused);b.textContent=paused?'继续':'暂停';});
+ const fx=button(particles?'关粒子':'开粒子',b=>{cat.setParticles(particles=!particles);b.textContent=particles?'关粒子':'开粒子';});
+ button('卸载',b=>{
+  if(cat){cat.destroy();cat=null;log.textContent='已卸载';b.textContent='挂载';}
+  else{paused=false;stop.textContent='暂停';start();b.textContent='卸载';}
+  for(const control of [play,stop,fx])control.disabled=!cat;
+ });
+ start();
+}
+example('A · 浅底','working','舔爪',true);
+example('B · 深底','hop','小跳',false);
+</script>
+</html>

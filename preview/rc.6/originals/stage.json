@@ -1,0 +1,74 @@
+{
+  "stage": {
+    "width": 424,
+    "height": 456,
+    "workRect": [
+      62,
+      52,
+      296,
+      320
+    ],
+    "grid": 4,
+    "neutral": [
+      212,
+      139
+    ]
+  },
+  "hop": [
+    [
+      0,
+      0,
+      91
+    ],
+    [
+      1,
+      11,
+      91
+    ],
+    [
+      1,
+      1,
+      47
+    ],
+    [
+      2,
+      -8,
+      56
+    ],
+    [
+      2,
+      -16,
+      76
+    ],
+    [
+      3,
+      -7,
+      66
+    ],
+    [
+      3,
+      0,
+      50
+    ],
+    [
+      1,
+      10,
+      64
+    ],
+    [
+      4,
+      0,
+      139
+    ]
+  ],
+  "gazeLayout": {
+    "frameWidth": 192,
+    "frameHeight": 208,
+    "columns": 8,
+    "directions": 16
+  },
+  "licenses": {
+    "normal": "# Wisp 普通版动画底稿的授权\n\n本仓库的 [普通版动画底稿](assets/Wisp_Base_Front_Pose.png) 与由它生成的原创 Wisp 动画，按 [知识共享署名 4.0 国际许可（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/) 提供。你可以修改、再发布或商用；请保留作者署名和来源、链接原许可证，并标明是否改动。\n\n推荐署名：**Wisp · 普通版动画底稿 — SSTWRTG，[CAT-normal](https://github.com/SSTWRTG/CAT-normal)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**。\n\n本许可仅涵盖可授权的 Wisp 原创像素美术，不包含第三方软件、商标、设备固件或 ChatGPT 本身。仓库自有代码与说明见 [MIT 许可](LICENSE)；第三方依赖沿用各自许可。\n\nThe original Wisp sprite artwork in this repository is available under CC BY 4.0. The repository's original code and project documentation are under the MIT License. This is an independent project.\n",
+    "pet": "# Wisp 工作宠物动作图的授权\n\n本仓库的 [工作宠物动作图](Wisp_Action_Atlas.png) 与由它生成的原创 Wisp 动画，按 [知识共享署名 4.0 国际许可（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/) 提供。你可以修改、再发布或商用；请保留作者署名和来源、链接原许可证，并标明是否改动。\n\n推荐署名：**Wisp · 工作宠物动作图 — SSTWRTG，[CAT-work-pet](https://github.com/SSTWRTG/CAT-work-pet)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**。\n\n本许可仅涵盖可授权的 Wisp 原创像素美术，不包含第三方软件、商标、设备固件或 ChatGPT 本身。仓库自有代码与说明见 [MIT 许可](LICENSE)；第三方依赖沿用各自许可。\n\nThe original Wisp sprite artwork in this repository is available under CC BY 4.0. The repository's original code and project documentation are under the MIT License. This is an independent project.\n"
+  }
+}

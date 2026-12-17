@@ -1,0 +1,67 @@
+{
+  "enter": {
+    "movingLeft":  [["left",60],["plantLeft",55]],
+    "movingRight": [["right",60],["plantRight",55]],
+    "greeting":    [["breath",60],["alert",70]],
+    "working":     [["left",55],["nod",75]],
+    "waiting":     [["listen",75],["left",60]],
+    "sad":         [["blink",70],["nod",80]],
+    "hop":         [["alert",60],["quiet",55]],
+    "review": [
+      ["listen",120],["press",88],["brace",80],["elbows",76],
+      ["shoulders",72],["foldLeft",68],["foldRight",72],["chin",84],
+      ["lower",84],["rest",92],["sigh",112]
+    ]
+  },
+  "exit": {
+    "movingLeft":  [["plantRight",55],["settle",80]],
+    "movingRight": [["plantLeft",55],["settle",80]],
+    "greeting":    [["nod",72],["quiet",64]],
+    "working":     [["nod",74],["breath",70]],
+    "waiting":     [["left",58],["quiet",78]],
+    "sad":         [["blink",80],["listen",75]],
+    "hop":         [["nod",60],["breath",78]],
+    "review": [
+      ["stir",110],["raise",90],["peek",108],["prop",88],["lift",78],
+      ["straighten",80],["sitBack",74],["alert",72],["quiet",88]
+    ]
+  },
+  "cancel": {
+    "listen": [["quiet",62]],
+    "press": [["nod",62],["quiet",62]],
+    "brace": [["sitBack",60],["nod",60]],
+    "elbows": [["sitBack",70],["nod",65]],
+    "shoulders": [["straighten",70],["sitBack",68],["quiet",60]],
+    "foldLeft": [["lift",60],["straighten",70],["sitBack",62],["quiet",62]],
+    "foldRight": [["prop",60],["lift",68],["straighten",72],["sitBack",64],["quiet",60]],
+    "chin": [["peek",72],["prop",66],["lift",68],["straighten",72],["sitBack",64],["quiet",60]],
+    "lower": [["peek",80],["prop",78],["lift",70],["straighten",72],["sitBack",64],["quiet",60]],
+    "rest": [["raise",76],["peek",80],["prop",78],["lift",70],["straighten",72],["sitBack",64],["quiet",60]],
+    "sigh": [["raise",80],["peek",90],["prop",78],["lift",70],["straighten",72],["sitBack",64],["quiet",60]]
+  },
+  "tail": {
+    "greeting0": [[78,1]],
+    "greeting1": [[0,2],[66,3],[114,4]],
+    "greeting2": [[0,4],[24,5],[84,4]],
+    "greeting3": [[0,3],[76,2],[144,1],[216,0]],
+    "stop1_4": [[0,3],[32,2],[64,1]],
+    "stop2_4": [[0,4],[36,3],[70,2],[106,1]],
+    "stop2_5": [[0,5],[30,4],[58,3],[86,2],[114,1]]
+  },
+  "release": {
+    "greeting2": [["softNote",46],["tailCurl",48],["letGo",48]],
+    "greeting1": [["lastTip",54],["endNote",42]],
+    "halfMouth": [["lastTip",54],["endNote",42]],
+    "tip": [["endNote",42]],
+    "elbow": [["toe",52]],
+    "working1": [["sideSweep",48],["fold",45],["toe",48]],
+    "meet": [["swing",48],["fold",45],["toe",48]],
+    "working2": [["ease",38],["unhook",40],["swing",42],["fold",42],["toe",44]],
+    "working3": [["ease",38],["unhook",40],["swing",42],["fold",42],["toe",44]],
+    "withdraw": [["swing",48],["fold",45],["toe",48]],
+    "working4": [["toe",48]],
+    "nuzzle": [["ease",38],["unhook",40],["swing",42],["fold",42],["toe",44]],
+    "drawIn": [["unhook",40],["swing",42],["fold",42],["toe",44]],
+    "swing": [["fold",42],["toe",44]]
+  }
+}

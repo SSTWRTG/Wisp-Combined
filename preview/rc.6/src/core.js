@@ -1,0 +1,11 @@
+function frame(d,t,loop=false){
+ const sum=d.reduce((a,b)=>a+b,0);
+ if(loop)t=((t%sum)+sum)%sum;
+ for(let i=0;i<d.length;i++){if(t<d[i])return i;t-=d[i];}
+ return -1;
+}
+
+function sector(x,y,cx,cy,deadZone=18){
+ if(Math.hypot(x-cx,y-cy)<deadZone)return -1;
+ return (Math.round(Math.atan2(x-cx,cy-y)*8/Math.PI)+16)%16;
+}
