@@ -1,8 +1,8 @@
-# Wisp · SSTWRTG 的像素小猫
+# Wisp · SST_WRTG 的像素小猫
 
 ![Wisp 实际回放：待机、小跳、趴下、闭眼呼吸、起身与打断](evidence/Wisp-Combined-RC1-Replay.gif)
 
-**Wisp 是 SSTWRTG 的个人角色。** 它的名字取意网名里 WRTG 的「When Roads Turn Grey」：路色转灰时，身边还留着一只安静的小猫。暖黑的轮廓、白眼睛和从毛边逐格散开的像素，是它最容易认出的样子。
+**Wisp 是 SST_WRTG 的个人角色。** 它的名字取意网名里 WRTG 的「When Roads Turn Grey」：路色转灰时，身边还留着一只安静的小猫。暖黑的轮廓、白眼睛和从毛边逐格散开的像素，是它最容易认出的样子。
 
 这里是 Wisp 综合版的独立开源仓库。它可以住进网页、桌宠、App 或游戏：会呼吸、舔爪、望向指针，累了就闭眼趴睡。播放器无需联网，PNG 图集和 JSON 也能脱离网页使用。
 
@@ -33,4 +33,4 @@
 
 ## 作者与许可
 
-Wisp 像素美术作者 **SSTWRTG**。美术使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码和说明使用 [MIT](LICENSE)。原始项目为 [CAT-normal](https://github.com/SSTWRTG/CAT-normal/tree/0bbd67362eabc7291e92bf236d2b09095315d8e6) 和 [CAT-work-pet](https://github.com/SSTWRTG/CAT-work-pet/tree/cd7170176b2c0cb489dc47e9fd98a08ed53051f6)。本版派生动作毛色、固定视线身体、配置小跳并增加过渡帧、跨动作粒子和离线播放控件。随包保留 [Normal 美术许可](licenses/CAT-normal.md) 和 [动作美术许可](licenses/CAT-work-pet.md)。
+Wisp 像素美术作者 **SST_WRTG**。美术使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，代码和说明使用 [MIT](LICENSE)。原始项目为 [CAT-normal](https://github.com/SSTWRTG/CAT-normal/tree/0bbd67362eabc7291e92bf236d2b09095315d8e6) 和 [CAT-work-pet](https://github.com/SSTWRTG/CAT-work-pet/tree/cd7170176b2c0cb489dc47e9fd98a08ed53051f6)。本版派生动作毛色、固定视线身体、配置小跳并增加过渡帧、跨动作粒子和离线播放控件。随包保留 [Normal 美术许可](licenses/CAT-normal.md) 和 [动作美术许可](licenses/CAT-work-pet.md)。
