@@ -2,6 +2,17 @@
 function bindStudio(){
  const $=s=>document.querySelector(s),badge=$('#badge'),dir=$('#dir');
  const scene=$('.stage'),sceneButton=$('#bg');
+ const room=$('.cat-scene'),sprite=$('#cat');
+ // The player snaps the sprite to device pixels. Use that same box for the room grid.
+ const alignRoom=()=>{
+  const box=sprite.getBoundingClientRect(), origin=room.getBoundingClientRect();
+  room.style.setProperty('--room-left',`${box.left-origin.left}px`);
+  room.style.setProperty('--room-width',`${box.width}px`);
+ };
+ const roomResize=new ResizeObserver(alignRoom);
+ roomResize.observe(room);
+ roomResize.observe(sprite);
+ alignRoom();
  const demo=[['idle',0],['movingLeft',960],['movingRight',2480],['greeting',4000],['working',5200],['hop',6520],['waiting',7720],['sad',9200],['review',10900],['idle',14300],['gaze',15400],['idle',19100]];
 
  present=p=>{

@@ -12,6 +12,11 @@ const {chromium}=require('playwright');
    page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url());});
    await page.goto(pathToFileURL(resolve('dist/Wisp-Developer.html')).href);
    await page.waitForFunction(()=>document.querySelector('#cat').dataset.ready==='yes');
+   const aligned=()=>page.waitForFunction(()=>{
+    const c=document.querySelector('#cat').getBoundingClientRect(),r=document.querySelector('.night-scene').getBoundingClientRect();
+    return c.width>0&&Math.abs(c.left-r.left)<.1&&Math.abs(c.top-r.top)<.1&&Math.abs(c.width-r.width)<.1&&Math.abs(c.height-r.height)<.1;
+   });
+   await aligned();
    const look=()=>page.evaluate(async()=>{
     await document.fonts.ready;
     const style=selector=>getComputedStyle(document.querySelector(selector));
@@ -30,6 +35,7 @@ const {chromium}=require('playwright');
    assert.equal(s.scene,'none');assert.equal(s.color,'rgb(174, 187, 189)');
    await page.getByRole('button',{name:'背景：纯色',exact:true}).click();
    assert.equal((await look()).scene,'block');
+   await aligned();
    await page.getByRole('button',{name:'暂停',exact:true}).click();
    assert.equal((await look()).stars,'none');
    await page.getByRole('button',{name:'继续',exact:true}).click();
