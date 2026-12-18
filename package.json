@@ -1,10 +1,10 @@
 {
   "name": "wisp-combined",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "build": "python3 -B tools/build.py",
-    "test": "node tests/same-clock.cjs && node tests/gestures.cjs && node tests/steps.cjs && node tests/atlas.cjs && node tests/web.cjs && node tests/descent.cjs && node tests/interrupt.cjs && node tests/occlusion.cjs"
+    "test": "node tests/same-clock.cjs && node tests/gestures.cjs && node tests/steps.cjs && node tests/atlas.cjs && node tests/web.cjs && node tests/descent.cjs && node tests/interrupt.cjs && node tests/occlusion.cjs && node tests/scenes.cjs"
   },
   "devDependencies": {
     "pngjs": "7.0.0",

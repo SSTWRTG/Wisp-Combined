@@ -137,9 +137,75 @@ footer .font-credit{white-space:nowrap}
 }
 
 #font-license{display:none;grid-column:1/-1;margin-top:16px;padding:16px;border:1px solid var(--edge);background:var(--panel)}#font-license:target{display:block}#font-license pre{white-space:pre-wrap;overflow-wrap:anywhere;font: .875rem/1.5 system-ui,sans-serif}
+
+.cat-scene{position:relative;isolation:isolate;background:#aebbbd}
+.cat-scene>canvas{position:relative;z-index:1}
+.night-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.stage[data-scene="solid"] .night-scene{display:none}
+.night-star{animation:night-twinkle 8s steps(1,end) infinite}
+.star-b{animation-duration:11s;animation-delay:-4s}
+.star-c{animation-duration:13s;animation-delay:-8s}
+.lamp-light{animation:lamp-glow 12s steps(1,end) infinite}
+@keyframes night-twinkle{0%,100%{opacity:.76}24%{opacity:.43}50%{opacity:.96}72%{opacity:.62}}
+@keyframes lamp-glow{0%,100%{opacity:.93}38%{opacity:.8}65%{opacity:.87}}
+.stage[data-still="true"] :is(.night-star,.lamp-light){animation:none}
+@media(prefers-reduced-motion:reduce){.night-star,.lamp-light{animation:none}}
 </style></head><body><main><span class="eyebrow"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 2h2v2h2v2h2V4h2V2h2v8h-1v2h-2v2H6v-2H4v-2H3zm2 6v2h2V8zm4 0v2h2V8z" fill-rule="evenodd"/></svg>WISP</span><h1>Wisp 小猫活动室</h1><p>陪 Wisp 待一会儿。想叫醒趴睡的小猫，点「原版待机」。</p>
-<div class="room"><section class="stage" aria-label="小猫活动区"><div class="head"><span id="badge">准备中</span><span id="dir">移动指针或拖动手指</span></div><canvas id="cat" width="424" height="456" aria-label="像素小猫"></canvas></section>
-<section class="panel"><h2>试试每个动作</h2><p>电脑将鼠标移到猫咪周围，手机在画面内拖动手指。眼神用的是原版 16 方向。</p><div class="keys" id="keys"></div><div class="extra"><button class="primary" id="play">自动演示全部</button><button id="next">逐个看眼神</button></div><div class="extra"><button id="pause">暂停</button><button id="bg">切换背景</button></div><fieldset><legend>播放设置</legend><label><input type="checkbox" id="dust" checked>粒子</label> <label><input type="checkbox" id="track" checked>指针跟随</label> <label><input type="checkbox" id="low">低动态</label></fieldset><p id="hint" aria-live="polite">趴睡会一直闭眼循环，切到其他动作时才停止。</p></section></div>
+<div class="room"><section class="stage" aria-label="小猫活动区"><div class="head"><span id="badge">准备中</span><span id="dir">移动指针或拖动手指</span></div><div class="cat-scene"><svg class="night-scene" aria-hidden="true" focusable="false" viewBox="0 0 106 114" preserveAspectRatio="none" shape-rendering="crispEdges">
+ <title>夜晚的像素房间</title>
+ <!-- Wall, wainscot and a quiet pool of light behind the cat. -->
+ <path fill="#63637f" d="M0 0h106v114H0z"/>
+ <path fill="#777491" d="M19 13H92v15h8v41H8V35h11z"/>
+ <path fill="#84809a" d="M44 27h31v5h13v11h6v29H25V46h7V36h12z"/>
+ <path fill="#74718a" d="M0 0h106v2H0zM0 65h106v2H0z"/>
+ <path fill="#5d5a73" d="M0 70h106v6H0z"/>
+ <path fill="#9390a2" d="M0 70h106v1H0z"/>
+ <path fill="#514b62" d="M0 75h106v2H0z"/>
+ <!-- Plank floor and low-contrast woven rug. -->
+ <path fill="#807b88" d="M0 77h106v37H0z"/>
+ <path fill="#918993" d="M0 81h106v1H0zM0 92h106v1H0zM0 103h106v1H0z"/>
+ <path fill="#6e6678" d="M0 82h106v1H0zM0 93h106v1H0zM0 104h106v1H0zM16 83h1v10h-1zM91 83h1v10h-1zM9 94h1v10H9zM97 105h1v9h-1zM22 105h1v9h-1z"/>
+ <path fill="#655d77" d="M27 84h53v2h6v3h4v8h-4v3h-6v2H25v-2h-6v-3h-4v-8h4v-3h8z"/>
+ <path fill="#9386a3" d="M29 85h49v2h7v3h3v6h-3v3h-7v2H27v-2h-7v-3h-3v-6h3v-3h9z"/>
+ <path fill="#847893" d="M30 88h47v1h6v3h3v3h-3v2h-7v2H29v-2h-7v-2h-3v-3h3v-3h8z"/>
+ <path fill="#b1a0b3" d="M15 92h2v1h-2zM13 94h4v1h-4zM15 96h3v1h-3zM88 91h3v1h-3zM88 94h4v1h-4zM88 96h2v1h-2z"/>
+ <!-- Recessed window and a moonlit skyline. -->
+ <path fill="#4a455f" d="M7 7h37v39H7zM5 45h41v3H5z"/>
+ <path fill="#aa97a2" d="M8 8h35v36H8z"/>
+ <path fill="#282d4d" d="M10 10h31v32H10z"/>
+ <path fill="#394266" d="M10 25h31v17H10z"/>
+ <path fill="#4b5278" d="M10 33h31v9H10z"/>
+ <path fill="#333757" d="M10 37h5v-3h4v3h4v-5h5v3h3v-5h6v4h4v8H10z"/>
+ <path fill="#75698b" d="M13 38h2v2h-2zM24 36h1v2h-1zM33 35h1v2h-1zM36 38h2v1h-2z"/>
+ <path fill="#e1c9ad" d="M33 13h3v2h-2v2h-1v3h2v1h3v2h-6v-1h-2v-2h-1v-4h2v-2h2z"/>
+ <path fill="#a28ba4" d="M14 15h1v1h-1zM21 22h1v1h-1zM38 25h1v1h-1zM13 27h1v1h-1zM30 26h1v1h-1z"/>
+ <path class="night-star star-a" fill="#f4d9b6" d="M17 18h1v1h1v1h-1v1h-1v-1h-1v-1h1z"/>
+ <path class="night-star star-b" fill="#edd0b5" d="M24 14h1v1h-1zM35 29h1v1h-1z"/>
+ <path class="night-star star-c" fill="#f2decf" d="M19 30h1v1h-1zM38 16h1v1h-1z"/>
+ <path fill="#7c718e" d="M25 10h1v33h-1zM10 31h31v1H10z"/>
+ <path fill="#c1999e" d="M5 44h41v1H5z"/>
+ <path fill="#937d92" d="M5 45h41v2H5z"/>
+ <!-- Side table, warm cloth-shade lamp and two books. -->
+ <path fill="#91778a" d="M88 45h10v3h5v21H78V58h3v-9h7z"/>
+ <path fill="#a88a91" d="M88 47h8v2h4v16H80v-7h4v-7h4z"/>
+ <path fill="#54435b" d="M87 46h8v2h2v3h1v4h2v5H82v-5h2v-4h1v-3h2z"/>
+ <path fill="#c98980" d="M88 47h6v2h2v3h1v4h1v2H84v-2h1v-4h2v-3h1z"/>
+ <path class="lamp-light" fill="#f1ca92" d="M89 47h4v2h1v3h1v4h1v2H86v-2h1v-4h1v-3h1z"/>
+ <path fill="#635067" d="M90 60h2v7h-2zM87 67h8v2h-8z"/>
+ <path fill="#635169" d="M78 68h23v17h-3V73H82v12h-3V72h-1z"/>
+ <path fill="#765e72" d="M80 72h19v3H80zM81 75h17v7H81z"/>
+ <path fill="#aa8387" d="M77 68h26v2H77z"/>
+ <path fill="#896c77" d="M77 70h26v2H77z"/>
+ <path fill="#d6ac9a" d="M88 77h4v1h-4z"/>
+ <path fill="#55465f" d="M82 66h6v2h-6zM96 64h5v4h-5z"/>
+ <path fill="#af8292" d="M96 65h5v2h-5z"/>
+ <!-- Two floor-side silhouettes leave the middle quiet. -->
+ <path fill="#575468" d="M2 68h9v10H2z"/>
+ <path fill="#a27c87" d="M2 68h9v3H2zM3 71h7v5H3z"/>
+ <path fill="#768482" d="M5 58h2v10H5zM3 62h2v3H3zM7 60h3v2H7zM2 59h2v2H2z"/>
+ <path fill="#656f76" d="M4 64h1v3H4zM7 62h1v4H7zM8 58h2v2H8z"/>
+</svg><canvas id="cat" width="424" height="456" aria-label="像素小猫"></canvas></div></section>
+<section class="panel"><h2>试试每个动作</h2><p>电脑将鼠标移到猫咪周围，手机在画面内拖动手指。眼神用的是原版 16 方向。</p><div class="keys" id="keys"></div><div class="extra"><button class="primary" id="play">自动演示全部</button><button id="next">逐个看眼神</button></div><div class="extra"><button id="pause">暂停</button><button id="bg">背景：夜间房间</button></div><fieldset><legend>播放设置</legend><label><input type="checkbox" id="dust" checked>粒子</label> <label><input type="checkbox" id="track" checked>指针跟随</label> <label><input type="checkbox" id="low">低动态</label></fieldset><p id="hint" aria-live="polite">趴睡会一直闭眼循环，切到其他动作时才停止。</p></section></div>
 <footer><a href="https://github.com/SSTWRTG/CAT-normal">CAT-normal</a> · <a href="https://github.com/SSTWRTG/CAT-work-pet">CAT-work-pet</a> · 美术：SST_WRTG / <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 派生毛色、视线及衔接姿势 · <a class="font-credit" href="#font-license">字体授权</a></footer><section id="font-license" aria-label="字体授权"><h2>字体授权</h2><pre>Wisp Pixel SC (web subset)
 Source: https://github.com/SSTWRTG/Wisp-9Pro
 Based on Z Labs RoundPix 12px SC, Build_20260813:

@@ -1,6 +1,7 @@
 // Only the single-file playground binds page controls or exposes the diagnostic API.
 function bindStudio(){
  const $=s=>document.querySelector(s),badge=$('#badge'),dir=$('#dir');
+ const scene=$('.stage'),sceneButton=$('#bg');
  const demo=[['idle',0],['movingLeft',960],['movingRight',2480],['greeting',4000],['working',5200],['hop',6520],['waiting',7720],['sad',9200],['review',10900],['idle',14300],['gaze',15400],['idle',19100]];
 
  present=p=>{
@@ -9,7 +10,7 @@ function bindStudio(){
  if(dir.textContent!==short)dir.textContent=short;
 
  };
- setting=()=>{$('#pause').textContent=paused?'继续':'暂停';$('#low').checked=options.low;};
+ setting=()=>{$('#pause').textContent=paused?'继续':'暂停';$('#low').checked=options.low;scene.dataset.still=String(paused||options.low);};
  auto=t=>{
  const spent=t-playAt;if(spent>19600){playAt=null;playStep=-1;look(-1);change('idle');$('#hint').textContent='全动作演示完毕。';return}
  let k=0;while(k<demo.length-1&&spent>=demo[k+1][1])k++;
@@ -43,8 +44,13 @@ on('#next','click',()=>{
 });
 on('#track','change',e=>{api.setFollow(e.target.checked);});
 on('#dust','change',e=>{api.setParticles(e.target.checked);});
-on('#bg','click',()=>{const s=$('.stage'),colors=['#aebbbd','#353740','#f3e7db'];s.dataset.bg=(Number(s.dataset.bg||0)+1)%3;s.style.background=colors[s.dataset.bg];});
-$('#low').checked=options.low;
+function setScene(solid){
+ scene.dataset.scene=solid?'solid':'room';
+ sceneButton.textContent=solid?'背景：纯色':'背景：夜间房间';
+}
+on('#bg','click',()=>setScene(scene.dataset.scene!=='solid'));
+setScene(false);
+setting();
 on('#low','change',e=>{api.setLowMotion(e.target.checked);});
 
  api.ready.then(()=>{

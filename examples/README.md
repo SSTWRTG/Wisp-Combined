@@ -1,4 +1,4 @@
-# Wisp Kit · v1.0.0
+# Wisp Kit · v1.1.0
 
 美术 © SST_WRTG · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 代码 MIT。以下路径从已导出的 Kit 根目录算起。源码用户先在源码根目录执行 `python3 -B tools/build.py`，再进入 `dist/Wisp-Kit`。
 
