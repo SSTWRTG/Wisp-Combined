@@ -93,73 +93,86 @@ const {pathToFileURL}=require('node:url');
      for(let at=0;at<=252;at+=12)foot(cut+at);
     }
    }
-   // All the haunch and every pre-existing root pixel must survive. The
-   // small underside join may expose original S1 pixels only in empty air.
-   function curl(time){
-    const [v,s1]=frame(time),p=q.pose(time);
-    const curlBase=p.curlTick===undefined?s1:read(q.sourceCel({n:'idle',k:p.curlTick,dy:0}).canvas);
-    let top=99,bad=0;
-    for(let y=68;y<=90;y++)for(let x=24;x<=48;x++){
-     const i=ix(x,y),free=x>=27&&x<=42&&y>=72&&y<=89&&(x<35||y>=79);
-     const seam=x>=43&&x<=44&&y>=87&&y<=89&&!s1[i]&&v[i]===curlBase[i];
-     if(!free&&!seam&&v[i]!==s1[i])bad++;
-     if(x>=27&&x<=34&&y>=70&&solid(v,x,y))top=Math.min(top,y);
+   // A curl starts at the toe, not at the outside of the rear loop.
+   // These coordinates come from the 106x114 review drawings. Keep this
+   // oracle independent of the cutout, atlas, route table and renderer.
+   const baseCoat=k=>read(q.sourceCel({n:'idle',k,dy:0}).canvas);
+   const coat=baseCoat(0),ref='0001121324253637';
+   const tracks=['','0001121324354647','0001122334354657','0011122333444556',
+    '1011212233435455','1011213242435464','1011213142525364',
+    '1011213242535464','1011213243535465','0011223334445556',
+    '0001122334454657','0001121324354647'];
+   function mark(seq,j){return ix(36+Number(seq[2*j]),76+Number(seq[2*j+1]));}
+   function curl(t,k){
+    const [a,s]=frame(t),p=q.pose(t),rest=p.tipBase==null?s:baseCoat(p.tipBase);
+    let bad=0;
+    for(let y=68;y<=90;y++)for(let x=24;x<=49;x++){
+     const moving=y===76&&x>=36&&x<=37||y===77&&x>=36&&x<=39||
+      y===78&&x>=37&&x<=45||y>=79&&y<=89&&x>=30&&x<=45;
+     // A held mouth has its own S1 stamp. Only the tip returns to
+     // the later curl before the body reaches the next exposure.
+     const i=ix(x,y);
+     if(moving ? !k&&a[i]!==rest[i] : a[i]!==s[i])bad++;
     }
-    test('tail',!bad,'hip/root',time,bad);
-    // A diagonal pinch can trap a single bright background pixel in the
-    // bend, even when the two outermost tip coordinates look right.
-    const open=new Set(),todo=[];
-    for(let y=70;y<=90;y++)for(let x=25;x<=45;x++)if(!solid(v,x,y)){
-     const j=ix(x,y);open.add(j);
-     if(x===25||x===45||y===70||y===90)todo.push(j);
-    }
-    while(todo.length){
-     const j=todo.pop();
-     if(open.delete(j))todo.push(j-1,j+1,j-106,j+106);
-    }
-    test('tail',!open.size,'internal void',time,[...open].slice(0,3));
-    return {v,top};
-   }
-   function adjacent(a,b,time){
-    // Each exposed cell has a neighbour on the previous silhouette and
-    // vice versa. A superimposed second tail fails the clearance check.
-    for(const [u,w] of [[a,b],[b,a]]){
-     let skip=0;
-     for(let y=72;y<=89;y++)for(let x=27;x<=42;x++)if(solid(u,x,y)&&!solid(w,x,y)){
-      let near=false;
-      for(let m=-1;m<=1;m++)for(let n=-1;n<=1;n++)near||=solid(w,x+m,y+n);
-      if(!near)skip++;
+    test('tail',!bad,'root, paw or seated coat',t,k,bad);
+    if(k){
+     const top=84-Math.min(k,12-k);
+     test('tail',a[ix(43,top)]===coat[ix(43,84)]&&a[ix(44,top+1)]===coat[ix(44,85)],'front tip',t,k);
+     for(let i=0;i<8;i++)test('tail',a[mark(tracks[k],i)]===coat[mark(ref,i)],'inner strand',t,k,i);
+     if(k>=4&&k<=8){
+      test('tail',!a[ix(40,87)]&&!a[ix(41,87)]&&solid(a,44,85),'uncovered floor',t,k);
+      test('tail',a[ix(45,88)]!==coat[ix(45,88)],'old tip',t,k);
      }
-     test('tail',!skip,'skipped cells',time,skip);
     }
+    return a;
    }
-   for(let phase=0;phase<9600;phase+=40){
+   function adjacent(a,b,t){
+    if(!a)return;
+    let skip=0,loss=0;
+    for(const [u,v]of [[a,b],[b,a]])for(let y=76;y<=89;y++)for(let x=29;x<=45;x++){
+     const i=ix(x,y);
+     if(!solid(u,x,y)||u[i]===v[i])continue;
+     let near=false,lit=false;
+     for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++){
+      near||=solid(v,x+j,y+h);lit||=(v[ix(x+j,y+h)]>>>16&255)>=70;
+     }
+     if(!near)skip++;
+     if((u[i]>>>16&255)>=84&&!lit)loss++;
+    }
+    test('tail',!skip&&!loss,'edge continuity',t,skip,loss);
+   }
+   const at=[270,314,348,381,410,440,468,496,523,550,626,694,756];
+   for(const phase of [...Array.from({length:240},(_,i)=>40*i),5540]){
     const t=start('greeting',phase);
-    let prev=null,first=null;
-    for(const [dt,y] of [[130,77],[207,77],[208,77],[270,77],[335,77],[336,76],[384,75],[410,75],
-        [434,74],[493,74],[494,75],[549,75],[550,76],[626,77],[694,77],[766,77],[829,77],[830,77]]){
-     const {v,top}=curl(t+dt);
-     test('tail',top===y,'height',dt,phase,top);
-     if(prev)adjacent(prev,v,t+dt);
-     if(!first)first=v;
-     if(dt===434){
-      let add=0,leave=0;
-      for(let y=72;y<=89;y++)for(let x=27;x<=42;x++){
-       if(solid(first,x,y)&&!solid(v,x,y))leave++;
-       if(!solid(first,x,y)&&solid(v,x,y))add++;
-      }
-      test('tail',add>=17&&leave>=3,'swing',phase,add,leave);
-     }
-     prev=v;
+    // The first open pink mouth is on greeting1. The earlier head
+    // pickup must not count as the cue for the terminal tuft.
+    const closed=curl(t+222,0),open=curl(t+270,0),held=curl(t+313,0);
+    const lip=ix(52,38);
+    test('tail',closed[lip]!==open[lip]&&open[lip]===held[lip]&&
+      (open[lip]&255)>(open[lip]>>>8&255)+20,'mouth before tip',phase);
+    let prev;
+    for(const [i,dt] of at.entries()){
+     const a=curl(t+dt,i%12);
+     adjacent(prev,a,t+dt);prev=a;
     }
+    test('tail',q.pose(t+965).n==='greeting'&&q.pose(t+966).n==='idle','duration',phase);
+    const b=start('greeting',phase);q.change('working',b+454);
+    prev=null;
+    for(const [dt,i] of [[454,5],[486,5],[511,5],[512,8],[540,9],[568,10],[598,11],[628,0]]){
+     const a=curl(b+dt,i);
+     adjacent(prev,a,b+dt);prev=a;
+    }
+    test('tail',q.pose(b+628).n==='working','next intent',phase);
    }
-   for(const phase of phases)for(const dt of [190,207,208,254,328,382,403,409,436,454,489,500,549,559,629,710,757]){
-    const cut=start('greeting',phase)+dt;
-    let prev=curl(cut);q.change('idle',cut);
-    for(let lag=0;lag<195;lag+=8){
-     const next=curl(cut+lag);
-     test('tail',next.top>=prev.top&&next.top-prev.top<=1,'cut',dt,lag,prev.top,next.top);
-     adjacent(prev.v,next.v,cut+lag);prev=next;
+   // Inspect both sides of the crease, including the first and last tuck.
+   const z=start('review',0);
+   for(const dt of [660,744,836,948,1098,1248,1398,1548,1698,1978]){
+    const v=frame(z+dt)[0];
+    for(const [x,y]of [[44,84],[43,85],[42,86]])
+     test('tail',v[ix(x,y)]===v[ix(43,87)]&&solid(v,x,y),'sleep crease',dt,x,y);
+    if(dt>=948){
+     const r=frame(z+dt+1030)[0];
+     test('tail',v.every((w,i)=>w===r[i]),'breathing loop',dt);
     }
    }
    return result;
@@ -169,4 +182,5 @@ const {pathToFileURL}=require('node:url');
   if(Object.values(report).some(r=>r.failed))process.exitCode=1;
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+
 

@@ -1,6 +1,6 @@
 {
-  "name": "wisp-developer",
-  "version": "0.1.0-rc.6",
+  "name": "wisp-combined",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "build": "python3 -B tools/build.py",

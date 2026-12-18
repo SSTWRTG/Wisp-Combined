@@ -1,77 +1,87 @@
-// All transitions are held cels. The head travels first, paws settle last.
-// Copy horizontal pixel strips so ears and paws keep their own proportions.
 const poseCache=new Map();
-const bridgeCache=new WeakMap();
-function surface(){const c=document.createElement('canvas');c.width=W;c.height=H;return c;}
-function bounds(c){
- const pixels=c.getContext('2d').getImageData(0,0,W,H).data;
- let top=H,bottom=0;
- const edges=[];
- for(let y=0;y<H;y+=G){
-  let left=W,right=-1;
-  for(let x=0;x<W;x++)if(pixels[((y+2)*W+x)*4+3]>=115){left=Math.min(left,x);right=x;}
-  if(right>=0){edges[y]=[grid(left),grid(right)];top=Math.min(top,y);bottom=y;}
- }
- return {top,bottom,edges};
+const cellIndex=new Map(D.grid.names.map((name,index)=>[name,index]));
+function surface(){
+ const canvas=document.createElement('canvas');
+ canvas.width=W;
+ canvas.height=H;
+ canvas.getContext('2d',{willReadFrequently:true});
+ return canvas;
 }
-function bitmap(p){
- if(p.snapshot)return p.snapshot;
- const key=p.mix?null:[p.n,p.k,p.dy].join('/');
- const bridgeKey=p.mix?[p.n,p.k,p.dy,p.mix.k,p.mix.count].join("/"):null;
- const cache=p.mix?bridgeCache.get(p.mix.from):null;
- if(cache?.has(bridgeKey))return cache.get(bridgeKey);
- if(key&&poseCache.has(key))return poseCache.get(key);
- const canvas=surface(),g=canvas.getContext('2d');g.imageSmoothingEnabled=false;
- if(p.mix){
-  const {from,to,k,count}=p.mix, a=bitmap(from),b=bitmap(to);
-  const f=(k+1)/(count+1),snap=v=>Math.round(v/G)*G;
-  // Delayed change of support. The head, chest and paws change drawings
-  // independently, with the feet remaining at the interpolated ground line.
-  const parts=[[0,.53,.49],[.53,.84,.62],[.84,1,.74]];
-  const edge=(v,s)=>snap(v.top+(v.bottom+G-v.top)*s);
-  for(const [lo,hi,switchAt] of parts){
-   const source=f<switchAt?a:b;
-   const y0=edge(source,lo),y1=edge(source,hi);
-   const dest=snap(edge(a,lo)*(1-f)+edge(b,lo)*f);
-   const limit=snap(edge(a,hi)*(1-f)+edge(b,hi)*f);
-   const stride=Math.max(G,limit-dest);
-   for(let y=dest;y<limit;y+=G){
-    const sy=Math.min(y1-G,y0+G*Math.floor((y-dest)*(y1-y0)/stride/G));
-    const dx=lo===0&&k===0?-G:lo>=.84&&k===count-1?G:0;
-    const ra=a.edges[Math.min(a.bottom,edge(a,lo)+snap((y-dest)/stride*(edge(a,hi)-edge(a,lo))))];
-    const rb=b.edges[Math.min(b.bottom,edge(b,lo)+snap((y-dest)/stride*(edge(b,hi)-edge(b,lo))))];
-    const actual=source.edges[sy];
-    if(!ra||!rb||!actual){g.drawImage(source.canvas,0,sy,W,G,dx,y,W,G);continue;}
-    const left=snap(ra[0]*(1-f)+rb[0]*f),right=snap(ra[1]*(1-f)+rb[1]*f);
-    // Register individual four-pixel columns to the two silhouettes.
-    // Each band follows its local outline; the planted paws have their own band.
-    for(let x=left;x<=right;x+=G){
-     const ratio=(x-left)/Math.max(G,right-left);
-     const sx=snap(actual[0]+ratio*(actual[1]-actual[0]));
-     g.drawImage(source.canvas,sx,sy,G,G,x+dx,y,G,G);
-    }
+// Every cached drawing consists of flat G × G cells. Scan a tile once,
+// keeping all geometry in the original stage coordinates for the emitter.
+const sampleGrid=document.createElement('canvas');
+sampleGrid.width=W/G;sampleGrid.height=H/G;
+const readGrid=sampleGrid.getContext('2d',{willReadFrequently:true});
+readGrid.imageSmoothingEnabled=false;
+function bounds(c){
+ const w=W/G,h=H/G;
+ readGrid.clearRect(0,0,w,h);
+ readGrid.drawImage(c,0,0,w,h);
+ const pixels=readGrid.getImageData(0,0,w,h).data;
+ const edges=[],protectedTiles=new Set(),repair=new Uint32Array(w*h),lut=D.repairRGB;
+ let top=H,bottom=0;
+ for(let row=0;row<h;row++){
+  const y=row*G;
+  let left=W,right=-1;
+  for(let col=0;col<w;col++){
+   const idx=row*w+col,i=idx*4,alpha=pixels[i+3];
+   if(!alpha)continue;
+   const x=col*G,r=pixels[i],green=pixels[i+1],b=pixels[i+2];
+   if(alpha>=115){left=Math.min(left,x);right=x;}
+   repair[idx]=(lut[0][r]<<16)|(lut[1][green]<<8)|lut[2][b];
+   if(Math.min(r,green,b)>=105 || (r>=81 && r-green>=18 && r-b>=7)){
+    for(let dy=-G;dy<=G;dy+=G)for(let dx=-G;dx<=G;dx+=G)
+     protectedTiles.add((y+dy)*W+x+dx);
    }
   }
- }else if(p.n==='idle'){
-  const id=D.normalIds[p.k],[w,h,c]=D.normalCell;
-  g.drawImage(idleImage,id%c*w,Math.floor(id/c)*h,w,h,0,0,W,H);
- }else{
-  const w=D.layout.frameWidth,h=D.layout.frameHeight,[x,y,dw,dh]=D.stage.workRect;
-  g.drawImage(p.n==="gaze"?gazeImage:petImage,p.col*w,(p.n==="gaze"?p.row-9:p.row)*h,w,h,x,y+p.dy,dw,dh);
+  if(right>=0){edges[y]=[left,right];top=Math.min(top,y);bottom=y;}
  }
+ return {top,bottom,edges,protectedTiles,repair};
+}
+function bitmap(p){
+ if(p.eye)return gazeBitmap(p);
+ const base=p.layer?actionBitmap(p):sourceCel(p);
+ return p.closingTick===undefined?base:closingBitmap(p,base);
+}
+function sourceCel(p){
+ // A stop combines local cuts, not a row of its own on the upstream sheet.
+ // Keep the public diagnostic source lookup valid on those drawings too.
+ if(p.partName?.startsWith('stop/')){
+  const art=D.parts[p.partName].art;
+  return sourceCel(art?cell(...art):{n:'idle',k:p.s1,dy:0});
+ }
+ const key=p.cel||[p.n,p.n==='idle'?D.normalIds[p.k]:p.k,p.dy].join('/');
+ if(poseCache.has(key))return poseCache.get(key);
+ const canvas=surface(),g=canvas.getContext('2d');
+ g.imageSmoothingEnabled=false;
+ // Source selection is the only difference between the two sheets.
+ // Both are rendered once with the same integer pixel pitch.
+ const idle=p.n==='idle'&&!p.cel;
+ const directional=p.cel?.startsWith('turn');
+ const keyName=directional?'gaze'+p.k:p.cel?'cue/'+p.cel:p.n+p.k;
+ const id=idle?D.normalIds[p.k]:cellIndex.get(keyName);
+ const [w,h,c]=idle?D.normalCell:[D.grid.width,D.grid.height,D.grid.columns];
+ g.drawImage(idle?idleImage:gridImage,id%c*w,Math.floor(id/c)*h,w,h,0,0,W,H);
  const result={canvas,...bounds(canvas)};
- if(p.mix){const group=cache||new Map();if(group.size>=24)group.clear();group.set(bridgeKey,result);bridgeCache.set(p.mix.from,group);}
- if(key){if(poseCache.size>=96)poseCache.delete(poseCache.keys().next().value);poseCache.set(key,result);}
+ // Particle cuts follow the registered action's geometry, independent of the new coat hue.
+ if(!idle)result.protectedTiles=new Set(D.guards[id].map(k=>Math.floor(k/w)*G*W+(k%w)*G));
+ if(poseCache.size>=80)poseCache.delete(poseCache.keys().next().value);
+ poseCache.set(key,result);
  return result;
 }
-function freezePose(p){return p.mix?{n:p.n,k:p.k,snapshot:bitmap(p)}:p;}
 function art(p){ctx.clearRect(0,0,W,H);ctx.drawImage(bitmap(p).canvas,0,0);}
 function anchor(i,p){
- if(p.n==='idle'&&!p.mix&&!p.snapshot)return D.anchors[p.k][i];
+ if(p.eye||p.still)return D.anchors[p.s1][i];
+ if(p.n==='idle'&&!p.cel)return D.anchors[p.k][i];
  const e=D.events[i],b=bitmap(p);
- let y=p.mix||p.snapshot?grid(b.top+(b.bottom-b.top)*clamps((e.ref_y-65)/300)):
- D.workAnchors[p.row+','+p.col][i][1]+grid(p.dy+2);
+ let y=p.cel?grid(b.top+(b.bottom-b.top)*clamps((e.ref_y-65)/300)):
+  D.workAnchors[p.row+','+p.col][i][1]+grid(p.dy+2);
+ if(p.layer){
+  y=D.anchors[p.s1][i][1];
+  if(y<46*G)y+=D.parts[p.partName].head[1]*G;
+ }
  y=Math.max(b.top,Math.min(y,b.bottom));
  while(!b.edges[y]&&y<b.bottom)y+=G;
- return [b.edges[y][e.s<0?0:1],y];
+ const pin=e.tail&&e.s<0?b.tailPins?.[y/G-81]:undefined;
+ return [pin??b.edges[y][e.s<0?0:1],y];
 }

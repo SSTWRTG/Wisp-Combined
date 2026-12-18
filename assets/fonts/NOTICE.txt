@@ -1,0 +1,7 @@
+Wisp Pixel SC (web subset)
+Source: https://github.com/SSTWRTG/Wisp-9Pro
+Based on Z Labs RoundPix 12px SC, Build_20260813:
+https://github.com/Astro-2539/ZLabs-RoundPix-12px/releases/tag/Build_20260813
+Copyright (c) 2026, Astro_2539. Copyright (c) 2023, hicc.
+This web subset retains the existing glyph outlines and only removes unused glyphs.
+The font is licensed under SIL Open Font License 1.1; see OFL.txt.

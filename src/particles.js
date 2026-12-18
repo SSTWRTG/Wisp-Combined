@@ -15,9 +15,10 @@ function particles(t,p){
     const stage=u<.5?0:u<.74?1:2;yoff=-stage*G;
     px=ax+e.s*(1+stage)*G;py=ay+yoff;living=e.tiles;
   }else{
-    const birth=Math.round(tick-raw*1000+e.hold*1000),old=pose(birth);
-    if(old.n!=='idle'||old.mix)upstream=false;
-    const [fx,fy]=old.n==='idle' && !old.mix?[e.fx,e.fy]:anchor(i,old),rr=air/e.life,r=mod(e.t+age,T);
+    const birth=Math.round(tick-raw*1000+e.hold*1000),old=pose(birth-1e-5);
+    const original=!!old.eye || !!old.still || (old.n==='idle'&&!old.cel);
+    if(!original)upstream=false;
+    const [fx,fy]=original?[e.fx,e.fy]:anchor(i,old),rr=air/e.life,r=mod(e.t+age,T);
     const flags=of(e.t+e.hold+.14)*bell(e.ref_y,220,62),v=e.tail?(tf(e.t+e.hold+.08)-tf(e.t+e.hold-.08))/.16:0;
     const q=clamps(air/.47),puff=of(r-.08)*bell(e.ref_y-air*20,214,69)*q*q*(3-2*q);
     let dx=e.s*(9+(e.drift+9*flags)*air+13.5*puff)+10*wf(r-.2)*air+5*e.curve*Math.sin(Math.PI*rr);
@@ -31,8 +32,16 @@ function particles(t,p){
   for(const z of e.tiles){
    const x=ax+z.dx,y=ay+z.dy;
    if(x<0||y<0||x>=W-G||y>=H-G)continue;
+   if((p.cel||p.n!=='idle')&&bitmap(p).protectedTiles.has(y*W+x))continue;
    if(u<1||air<z.repair)ctx.clearRect(x,y,G,G);
-   else if(air<z.repair+.161){ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(17,14,23,.18)';ctx.fillRect(x,y,G,G);ctx.restore();}
+   else if(air<z.repair+.161){
+    // The same discrete recovery ink as the signed S1 cycle. Source-atop
+    // preserves coverage when the tile touches a partially covered contour.
+    const ink=bitmap(p).repair[(y/G)*(W/G)+x/G];
+    ctx.save();ctx.globalCompositeOperation='source-atop';
+    ctx.fillStyle='#'+ink.toString(16).padStart(6,'0');
+    ctx.fillRect(x,y,G,G);ctx.restore();
+   }
   }
   for(const z of living)tile(px+z.dx,py+z.dy,z.color);
   count+=living.length;

@@ -9,9 +9,9 @@ function attachInput(){
   const direction=sector(x,y,cx,cy);
   if(direction<0){clear();return;}
   look(direction);
-  point=[Math.round(x),Math.round(y)];
+
  }
- function clear(){if(playAt===null){look(-1);point=null;}}
+ function clear(){if(playAt===null){look(-1);}}
  C.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')C.setPointerCapture(e.pointerId);follow(e);},opts);
  C.addEventListener('pointermove',follow,opts);
  for(const type of ['pointerleave','pointercancel','pointerup','lostpointercapture'])C.addEventListener(type,clear,opts);

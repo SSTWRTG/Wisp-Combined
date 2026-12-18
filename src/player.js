@@ -1,42 +1,110 @@
+// All mutable state, inputs, observers, caches and timers live in this instance.
 const prefs=matchMedia('(prefers-reduced-motion: reduce)');
-const options={follow:true,particles:true,low:prefs.matches};
+const options={follow:config.follow??true,particles:config.particles??true,low:config.low??prefs.matches};
 const controller=new AbortController(),signal=controller.signal;
-let paused=false,raf=0,alive=true;
+let paused=!!config.paused,raf=0,alive=true,loaded=false,previous=null,completion=null;
+let present=null,setting=null,auto=null;
+function queue(){
+ if(alive&&loaded&&!paused&&!raf)raf=requestAnimationFrame(animate);
+}
+function repaint(){
+ if(alive&&loaded)render(clock);
+}
+// Only the finite, requested gesture needs every drawing. The same clock
+// continues to sample ambient motion and sustained sleep at the user rate.
+let requestedUntil=-Infinity;
+function requestDrawings(plan){
+ requestedUntil=plan.n==='review'?plan.clipAt:plan.end;
+}
+function needsPaint(old,t){
+ if(!options.low||Math.floor(t/240)!==Math.floor(old/240))return true;
+ if(old>=requestedUntil)return false;
+ if(t>=requestedUntil||!painted)return true;
+ const p=pose(t);
+ return p.n!==painted.n||poseLabel(p)!==poseLabel(painted)||p.variant!==painted.variant||p.tail!==painted.tail||p.tip!==painted.tip;
+}
 function animate(now){
+ raf=0;
  const dt=last?Math.max(0,now-last):0;last=now;
- if(!document.hidden&&!paused){
+ if(!alive||paused)return;
+ if(!document.hidden){
   const old=clock;clock+=dt;
-  if(playAt!==null)auto(clock);
-  if(!options.low||Math.floor(clock/240)!==Math.floor(old/240))render(clock);
+  if(playAt!==null)auto?.(clock);
+  const finished=completion&&clock>=completion.end?completion:null;
+  if(finished)completion=null;
+  if(finished||needsPaint(old,clock))render(clock);
+  if(alive&&finished)config.onComplete?.(finished.n);
  }
- if(alive)raf=requestAnimationFrame(animate);
+ queue();
 }
-document.addEventListener('visibilitychange',()=>{last=0},{signal});
-function select(n){playAt=null;playStep=-1;point=null;look(-1);change(n);render(clock);}
-for(const [n,s] of Object.entries(N)){
- if(n==='gaze')continue;
- const b=document.createElement('button');b.textContent=s;b.dataset.action=n;b.setAttribute('aria-pressed','false');
- b.addEventListener('click',()=>{select(n);$('#hint').textContent=n==='review'?'趴睡中，点其他动作叫醒它。':s+'。';},{signal});
- $('#keys').append(b);
-}
-function on(id,event,fn){$(id).addEventListener(event,fn,{signal});}
-function pause(value){paused=Boolean(value);$('#pause').textContent=paused?'继续':'暂停';last=0;}
-on('#pause','click',()=>pause(!paused));
-on('#play','click',()=>{if(playAt===null){playAt=clock;playStep=-1;}else select('idle');});
-on('#next','click',()=>{playAt=null;change('idle');rotateLook(mod(face+1,16));render(clock);});
-on('#track','change',e=>{options.follow=e.target.checked;if(!options.follow){look(-1);point=null;}render(clock);});
-on('#dust','change',e=>{options.particles=e.target.checked;render(clock);});
-on('#bg','click',()=>{const s=$('.stage'),colors=['#aebbbd','#353740','#f3e7db'];s.dataset.bg=(Number(s.dataset.bg||0)+1)%3;s.style.background=colors[s.dataset.bg];});
-$('#low').checked=options.low;
-on('#low','change',e=>{options.low=e.target.checked;});
-prefs.addEventListener('change',e=>{$('#low').checked=options.low=e.matches;},{signal});
-const detach=attachInput();
-function destroy(){alive=false;cancelAnimationFrame(raf);controller.abort();detach();poseCache.clear();}
-const image=(im,url)=>new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url;});
-const normalCycle=new Image(),gazeImage=new Image();
-Promise.all([image(gazeImage,D.gazeTexture),image(normalCycle,D.normalCycle),image(idleImage,D.normalTexture),image(petImage,D.workTexture)]).then(()=>{
+document.addEventListener('visibilitychange',()=>{last=0;},{signal});
+function select(n){
  if(!alive)return;
- C.dataset.ready='yes';render(0);raf=requestAnimationFrame(animate);
- window.Wisp={play:select,pause,destroy,pose:()=>pose(clock)};
- if(new URLSearchParams(location.search).has('qa'))window.WispQA={pose,render,change,look,rows:R,chain,select,clock:()=>clock,bitmap,options};
-},()=>{badge.textContent='素材加载失败';});
+ if(n!=='idle'&&!Object.hasOwn(routes.enter,n))throw RangeError('Unknown Wisp action '+n);
+ playAt=null;playStep=-1;
+ change(n);
+ const next=history.at(-1);
+ requestDrawings(next);
+ completion=n!=='idle'&&Number.isFinite(next.end)?next:null;
+ repaint();
+}
+function pause(value=true){
+ if(!alive)return;
+ paused=Boolean(value);last=0;
+ if(paused){cancelAnimationFrame(raf);raf=0;}else queue();
+ setting?.();
+}
+prefs.addEventListener('change',e=>{
+ if(config.low===undefined){options.low=e.matches;setting?.();}
+},{signal});
+const detach=attachInput();
+function fit(){
+ if(!alive)return;
+ const dpr=window.devicePixelRatio||1;
+ const available=Math.min(stage.clientWidth,W);
+ let units=Math.floor((available*dpr+0.01)/106);
+ // Some mobile compositors first snap the CSS box, and only then convert
+ // to physical pixels. Use an exact pitch on both grids where possible.
+ const snap=!owned&&getComputedStyle(stage).getPropertyValue('--snap-grid').trim()==='1';
+ if(snap&&Number.isInteger(dpr)){
+  while(units>dpr&&(units*106)%dpr)units--;
+ }
+ const width=units>0?units*106/dpr:available;
+ if(!owned)C.style.marginLeft=snap?Math.round((stage.clientWidth-width)/2)+'px':'';
+ C.style.width=width+'px';
+ C.style.height=width*H/W+'px';
+}
+const resize=new ResizeObserver(fit);
+resize.observe(stage);
+window.addEventListener('resize',fit,{signal});
+fit();
+function destroy(){
+ if(!alive)return;
+ alive=false;completion=null;
+ resize.disconnect();cancelAnimationFrame(raf);controller.abort();detach();
+ poseCache.clear();history.length=1;
+ if(owned)C.remove();
+}
+const image=(im,url)=>new Promise((resolve,reject)=>{
+ im.onload=()=>resolve();im.onerror=()=>reject(Error('Wisp texture decode failed'));im.src=url;
+});
+const normalCycle=new Image();
+const api={
+ canvas:C,play:select,pause,destroy,
+ pose:()=>alive?pose(clock):null,
+ look(direction=-1){
+  if(!alive)return;
+  if(direction==null)direction=-1;
+  if(!Number.isInteger(direction)||direction< -1||direction>15)throw RangeError('Use -1 or 0..15');
+  look(direction);repaint();
+ },
+ setFollow(v){if(alive){options.follow=!!v;if(!v)look(-1);repaint();}},
+ setParticles(v){if(alive){options.particles=!!v;repaint();}},
+ setLowMotion(v){if(alive){options.low=!!v;setting?.();repaint();}}
+};
+api.ready=Promise.all([image(normalCycle,D.normalCycle),image(idleImage,D.normalTexture),image(gridImage,D.gridTexture)]).then(()=>{
+ if(!alive)return api;
+ loaded=true;
+ C.dataset.ready='yes';repaint();queue();
+ return api;
+},e=>{destroy();throw e;});

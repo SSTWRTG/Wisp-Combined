@@ -80,6 +80,7 @@ async function sample(page,name){
     stamp.add(t);stages.push(t);
     for(const [delta] of beats[name+k]||[])stamp.add(t+delta);
     for(const [delta] of q.routes.tail[name+k]||[])if(delta<ms)stamp.add(t+delta);
+    for(const [delta] of q.routes.tip[name+k]||[])if(delta<ms)stamp.add(t+delta);
     t+=ms;
    });
    meta.clipMs=[plan.clipAt,t];
@@ -151,7 +152,7 @@ async function sample(page,name){
     steps:'in-place',ranges:'start inclusive, end exclusive; milliseconds'},
    actions,particles:{texture:dust.save(),clearRuns:'x,y,width',frames:masks},
    gaze:{texture:gaze.save(),type:'eyes-only',neutral:-1,angle:'clockwise from up, 22.5 degrees',directions:dirs},
-   credit:'SSTWRTG / Wisp · CAT-normal + CAT-work-pet · CC BY 4.0 · derived frames'
+   credit:'SST_WRTG / Wisp · CAT-normal + CAT-work-pet · CC BY 4.0 · derived frames'
   };
   fs.writeFileSync(path.join(out,'wisp.json'),JSON.stringify(atlas)+'\n');
   console.log('Exported',Object.keys(actions).length,'actions including idle, 16 eye directions,',masks.length,'FX masks');

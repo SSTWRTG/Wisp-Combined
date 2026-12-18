@@ -121,6 +121,25 @@ for(let k=0;k<w*h;k++){
   if(held.has(raw)){data[i].writeUInt32BE(raw,k*4);masks[i][k]=ring;}
  }
 }
+// At the end of the tuck the tip is in front of the near paw. Carry
+// the narrow crease on the tail side only. Use this pose's own shadow
+// and rim samples so the six breathing drawings keep their light changes.
+// No alpha, paw, toe, head, eye or contact-line texel is replaced.
+for(const name of ['cue/lower','cue/rest','cue/sigh','review0','review1',
+                   'review2','review3','review4','review5','cue/stir','cue/raise']){
+ const pixels=data[names.indexOf(name)];
+ const at=(x,y)=>(y*w+x)*4;
+ const shade=(x,y,u,v)=>{
+  const a=at(x,y),b=at(u,v);
+  if(pixels[a+3]!==255||pixels[b+3]!==255)throw Error('Unexpected tail coverage '+name);
+  pixels.copy(pixels,a,b,b+3);
+ };
+ shade(44,84,43,87);
+ shade(43,85,43,87);
+ shade(42,86,43,87);
+ shade(43,84,41,83);
+ shade(42,85,40,84);
+}
 fs.writeFileSync('assets/guards.json',JSON.stringify(guards));
 const color=c=>c.toString(16).padStart(8,'0').slice(0,6);
 fs.writeFileSync('assets/materials.json',JSON.stringify({source:'S1',roles,ramp:ramp.map(color),

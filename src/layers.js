@@ -44,6 +44,19 @@ function tailAt(key,elapsed){
  for(const [at,tip] of routes.tail[key]||[])if(at<=elapsed)value=tip;
  return value;
 }
+// The contact pins keep the previous release clock. The raised strand
+// has its own drawings, after the first mouth opening. Sampling an S1
+// curl at the start of each exposure keeps every in-between fully held.
+function tipExposure(p,key,start,t,from){
+ let frame=from?.tip||0, base=from?.tipBase;
+ for(const [delta,index] of routes.tip[key]||[]){
+  if(t<start+delta)break;
+  frame=index;
+  base=normalTick(start+delta);
+ }
+ p.tip=frame;
+ p.tipBase=base;
+}
 function registerParts(p,plan,t){
  if(plan.returning){
   const from=plan.from, step=from.n==='movingLeft'||from.n==='movingRight';
@@ -51,11 +64,14 @@ function registerParts(p,plan,t){
   // The high note first closes the mouth alone. Other releases start
   // tucking the tip on their first drawing.
   if(from.n==='greeting'){
+   const depth=Math.min(from.tip,12-from.tip);
+   tipExposure(p,'return'+depth,plan.at,t,from);
    const height=from.tail||0;
    const key='stop'+from.k+'_'+height;
    // The mouth finishes on its own clock. Let the free end tuck through
    // neighbouring drawings during the existing, bounded release.
    p.tail=routes.tail[key]?tailAt(key,t-plan.at):Math.max(0,height-p.step-1);
+   p.recoil=p.tail<height||from.recoil;
    if(p.tail<=1&&plan.end>=from.stroke+140)p.curlTick=normalTick(from.stroke+140);
   }
   return {...p,partName,layer:true,liveEyes:step,s1:step?normalTick(t):from.s1,
@@ -77,7 +93,15 @@ function registerParts(p,plan,t){
  if(routes.tail[part]){
   // Never start a new flick during the short hold after a click.
   const stop=history.find(h=>h.tailStop<=t&&t<h.at);
+  const hold=history.find(h=>(h.from?.tipCut??h.tailStop)<=t&&t<h.at);
+  if(hold){
+   p.tip=hold.from.tip;p.tipBase=hold.from.tipBase;
+   p.tipCut=hold.from.tipCut??hold.tailStop;
+  }else{
+   tipExposure(p,part,start,t);
+  }
   p.tail=stop?stop.from.tail:tailAt(part,t-start);
+  p.recoil=stop?stop.from.recoil:p.k===3||p.k===2&&t-start>=84;
   p.stroke=start;
   // The last face lasts 280 ms. Sample the loose curl again as the
   // mouth closes, or it would miss a whole S1 tail drawing at release.
@@ -151,7 +175,8 @@ function closingBitmap(p,base){
 function actionBitmap(p){
  const id=D.normalIds[p.s1],part=D.parts[p.partName];
  const curlId=D.normalIds[p.curlTick]??id;
- const key=['layer',p.partName,id,p.pickup,p.restore,p.half,p.liveEyes,p.tail,curlId].join('/');
+ const tipId=D.normalIds[p.tipBase]??id;
+ const key=['layer',p.partName,id,p.pickup,p.restore,p.half,p.liveEyes,p.tail,curlId,p.recoil,p.tip,tipId].join('/');
  if(poseCache.has(key))return poseCache.get(key);
  const base=sourceCel({n:'idle',k:p.s1,dy:0}).canvas;
  if(p.restore)return sourceCel({n:'idle',k:p.s1,dy:0});
@@ -187,20 +212,27 @@ function actionBitmap(p){
     copyRuns(g,sourceCel(cell(n,k)).canvas,runs,dx,dy);
    }
    if(part.paint)inkCells(g,part.paint);
-   if(p.tail){
-    const arc=D.parts['tail/'+p.tail];
-    copyRuns(g,null,arc.clear);
-    inkCells(g,arc.paint);
-    inkCells(g,arc.curl[D.parts['tail/lift'][curlId]]);
-   }
-   if(D.parts['tail/lift'][curlId]!==D.parts['tail/lift'][id]){
-    const curl=sourceCel({n:'idle',k:p.curlTick,dy:0}).canvas;
-    if(!p.tail)copyRuns(g,curl,D.parts['tail/1'].clear);
-    const join=D.parts['tail/join'][id];
-    if(join.length)copyRuns(g,curl,join);
+   if(p.tip){
+    // One mask, one drawing. The S1 source is exposed again as the
+    // rounded end touches down, with the correct current curl.
+    const runs=D.parts['tail/area'];
+    if(p.tip===12)copyRuns(g,sourceCel({n:'idle',k:p.tipBase,dy:0}).canvas,runs);
+    else{
+     const frame=D.parts['tail/lookup'][p.tip-1][tipId];
+     copyRuns(g,null,runs);
+     inkCells(g,D.parts['tail/frames'][frame]);
+    }
    }
   }
  }
- return keepBitmap(key,c);
+ const result=keepBitmap(key,c);
+ if(p.tail&&!p.still){
+  // Only the attachment coordinates are registered. Visible contours,
+  // colour recovery and existing airborne trajectories are independent.
+  const pins=D.parts['tail/pins'][(p.recoil?'back':'')+p.tail];
+  const height=D.parts['tail/lift'][curlId];
+  result.tailPins=pins.map(row=>G*(Array.isArray(row)?row[height]:row));
+ }
+ return result;
 }
 

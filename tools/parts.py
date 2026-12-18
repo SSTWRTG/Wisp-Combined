@@ -60,87 +60,12 @@ stage('cue/lowerPaw',down)
 # erased the rear haunch behind it. Keep the active tail separate from the face.
 for k,dy in enumerate([0,-1,-2,0]):
     stage('greeting'+str(k),head=(0,dy))
-# One silhouette per exposure. The resting curl is removed up to the inner
-# edge of the tail. The haunch at x35..38 above y79 and the attachment at
-# x43 onward belong to the seated S1 drawing. Spaces outside the cut stay.
+# The whole foreground curl is one exposure. The root stays tucked
+# behind the haunch and the free end is next to the front toes.
+from tail import register as register_tail
 seated=cells('normal',8)
 s1=seated[0]
-key={'h':(34,77),'r':(31,81),'a':(33,86),'o':(32,83),'x':(33,80),
-     'm':(34,85),'+':(34,80),'.':(35,80),'v':(32,81),'u':(36,88),'l':(33,78)}
-colors={c:bytes(s1[y,x,:3]).hex() for c,(x,y) in key.items()}
-assert all(s1[y,x,3]==255 for x,y in key.values())
-# Rightmost cell belonging to the free length of the tail, by row.
-border=[34]*7+[35,36,37,38,39,41,42,42,42,42,42]
-erase=[v for y,last in enumerate(border,72) for v in (27,y,last-26)]
-# At rest S1 has four real curl heights. Read the contact at x40 rather
-# than assuming a flat tail, which would dangle below an already lifted curl.
-spec['tail/lift']=[int(np.count_nonzero(im[87:90,40,3]==0)) for im in seated]
-# Where a held mouth spans two S1 curls, the return can expose the last
-# two cells of the underside. Only empty positions may receive that S1 ink.
-spec['tail/join']=[tabs((X>=43)&(X<=44)&(Y>=87)&(Y<=89)&(im[:,:,3]==0))
-                   for im in seated]
-# The three raised returns share the leading bend. Shorten it where the
-# original S1 haunch is visible and keep the seated root at x43 intact.
-raised=[
- [(30,'rvax+..+a'),(30,'vooxm...+r'),(30,'vaoox+..+ar'),(31,'vaoxx+++mah')],
- [(30,'raox+..a'),(30,'vooxm...+a'),(30,'vaoox+..+ar'),(31,'vaoxx++..ah')],
- [(30,'raox...a'),(30,'vooxm...a'),(30,'uaoxx+...ar'),(31,'vaoox++..ah')],
- [(30,'oaox...+a'),(30,'aooxm...ar'),(31,'uaox+...ar'),(31,'vaoxx++..ah')],
- [(30,'aox+..+a'),(30,'aooxm...ar'),(31,'uaox+...ar'),(31,'vaoxx++..ah')]]
-# Under-rim drawn in three contact positions for each beat, not scaled.
-returning=[
- [[(32,'uuooxxxm+oa'),(33,'uaooxxooau'),(34,'mxouuaaau'),(36,'xmmoxmx')],
-  [(32,'uuooxxxxmoa'),(34,'ouaoxxoau'),(35,'mxoouuau'),(39,'mxox')],
-  [(33,'uaooxxxmoa'),(35,'ouaoxoau'),(37,'xouuau'),(41,'mx')],
-  [(33,'uaooxxxmoa'),(35,'ouaoxoau'),(37,'xmouua'),(41,'mx')],
-  [(34,'uooxxmooa'),(36,'ouoxxoa'),(39,'mxoa')]],
- [[(32,'uuooxxmoooa'),(34,'oaauoouua'),(36,'moxomxo')],
-  [(33,'uuooxxmooa'),(34,'xouuooaua'),(37,'moxmxo')],
-  [(33,'uaooxxmooa'),(35,'xouuouua'),(38,'moxmo')],
-  [(34,'uaoxxmooa'),(36,'xuoooua'),(39,'mxmo')],
-  [(34,'uaoxxmooa'),(37,'muoooa'),(40,'mxo')]],
- [[(33,'uuaoouuaaa'),(35,'xmoxomxo')],
-  [(33,'uuaooouaua'),(36,'moxomxo')],
-  [(34,'uuaoouaaa'),(37,'moxmxo')],
-  [(34,'uuaoouaaa'),(38,'moxmo')],
-  [(35,'uaaouaaa'),(39,'mxmo')]]]
-def brush(y0,rows):
-    painted=[]
-    for y,(x,row) in enumerate(rows,y0):
-        for j,c in enumerate(row):
-            assert 27<=x+j<=42 and (y>78 or x+j<35),(x+j,y)
-            painted.append([x+j,y,colors[c]])
-    return painted
-def swing(index,y0,rows):
-    assert y0+len(rows)==90
-    curls=[brush(81,rows[81-y0:])]
-    for line in returning:
-        curls.append(brush(81,raised[index-1]+line[index-1]))
-    spec['tail/'+str(index)]=dict(clear=erase,paint=brush(y0,rows[:81-y0]),curl=curls)
-
-# The bend leads. Keep the cap near the flank as the belly of the
-# curl rolls out, then tuck it back over the bend, not past the rump.
-swing(1,77,[
- (33,'hl'),(32,'llx'),(31,'lvx+m'),(30,'hvx+..m'),
- (30,'rvoxx...'),(30,'vooxm....r'),(30,'lvaxx+...or'),(31,'vaoxxx++..ah'),
- (32,'uaooxxxm+oa'),(32,'muaooxxxmoa'),(33,'oaaoxxxoaa'),
- (34,'mxouuuuau'),(38,'+mmox')])
-swing(2,77,[
- (32,'hhl'),(31,'lvxm'),(30,'lvx+.m'),(29,'hvox+..m'),
- (29,'rvoxx+...'),(29,'vaoxxm....r'),(30,'lvaox+...or'),(31,'vaoxxx++..ah'),
- (31,'ouaooxxxm+oa'),(32,'muaooxxxmoa'),(34,'ouaoxxoau'),(35,'mouuuuau'),(39,'mmox')])
-swing(3,76,[
- (31,'hhl'),(30,'lvaxm'),(29,'lvxx+m'),(29,'lvx+..m'),(29,'raox+..m'),
- (29,'raoxxm...'),(29,'vooxxm....r'),(30,'lvaox+...or'),(31,'vaoxxx++..ah'),
- (32,'uaooxxxm+oa'),(33,'uaooxxxxoa'),(34,'ouaoxxoau'),(36,'mxouuau'),(41,'mx')])
-swing(4,75,[
- (31,'hhl'),(30,'llaxo'),(29,'lvox+m'),(29,'lvx+.m'),(29,'raox..m'),(29,'raox+..m'),
- (29,'raoxxm...'),(30,'vooxm....r'),(30,'lvaox+...or'),(31,'vaoxxx++..ah'),
- (32,'uaooxxxm+oa'),(33,'uaooxxxxoa'),(35,'ouaxxoau'),(37,'mxouua'),(42,'m')])
-swing(5,74,[
- (32,'hh'),(30,'hlvo'),(29,'hvaox'),(29,'lvx+m'),(29,'raox+m'),(29,'raox..m'),(29,'raox+..m'),
- (30,'vaox+...'),(30,'vooxm....r'),(30,'lvaox+...or'),(31,'vaoxxx++..ah'),
- (33,'uaoxxxm+oa'),(35,'uaoxxxoa'),(37,'oaxoau'),(39,'mxoa'),(43,'')])
+register_tail(spec,seated)
 
 for k in range(8):
     stage('sad'+str(k),head=(0,int(2<=k<=5)))
