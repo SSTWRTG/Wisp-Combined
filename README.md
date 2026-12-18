@@ -2,7 +2,7 @@
 
 Wisp 是 **SST_WRTG** 的原创像素小猫。综合版把 Normal 的呼吸、眨眼和像素粒子，与形象版的八个动作及 16 向视线放在同一套动画里。主分支的试玩页提供与小猫共用同一像素网格的低亮度夜间房间：窗外星光与台灯缓慢变化，可一键切回纯色。背景会随暂停、低动态或系统减少动态设置停住。手机和电脑使用同一个入口。
 
-- **直接试玩**：从 [GitHub 发行页](https://github.com/SSTWRTG/Wisp-Combined/releases) 下载已发行的离线 HTML；要体验主分支的暗色夜景，按下方步骤重新构建，在浏览器中打开。无需联网或安装字体。
+- **直接试玩**：下载 [最新版离线试玩 HTML](downloads/Wisp-Combined-Offline.html)，在浏览器打开即玩，无需联网或安装字体。如果 GitHub 显示源码，点文件页的下载按钮。要下载首个正式发行包，请到 [v1.0.0 发行页](https://github.com/SSTWRTG/Wisp-Combined/releases/tag/v1.0.0)。
 - **嵌入网页或 2D 项目**：看 [网页与 Godot 接入示例](examples/README.md)。输出包含网页模块、透明 PNG 图集、帧表和 Godot 示例。
 - **修改和重建**：编辑本仓库的源码、时间线和底稿；按下文步骤在本地构建。看 [角色与署名](CHARACTER.md) 和 [变更记录](CHANGELOG.md)。
 
