@@ -5,6 +5,7 @@ Wisp 是 **SST_WRTG** 的原创像素小猫。综合版把 Normal 的呼吸、�
 - **直接试玩**：下载 [最新版离线试玩 HTML](downloads/Wisp-Combined-Offline.html)，在浏览器打开即玩，无需联网或安装字体。如果 GitHub 显示源码，点文件页的下载按钮。要下载首个正式发行包，请到 [v1.0.0 发行页](https://github.com/SSTWRTG/Wisp-Combined/releases/tag/v1.0.0)。
 - **嵌入网页或 2D 项目**：看 [网页与 Godot 接入示例](examples/README.md)。输出包含网页模块、透明 PNG 图集、帧表和 Godot 示例。
 - **修改和重建**：编辑本仓库的源码、时间线和底稿；按下文步骤在本地构建。看 [角色与署名](CHARACTER.md) 和 [变更记录](CHANGELOG.md)。
+- **爱发电**：[SST_WRTG 的创作者主页](https://afdian.com/a/sst_wrtg)。试玩和源码仍免费公开，支持创作完全自愿。
 
 喵叫时，尾尖从前爪旁轻抬一下，再自然落回；趴睡保留闭眼呼吸，尾尖和前爪采用原画色阶区分。左右踏步皆在原地。
 
